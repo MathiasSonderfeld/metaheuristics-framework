@@ -19,5 +19,12 @@
 ## 2026-12-20: Distribution
 - The bench is shipped as a single executable per platform, no installer. UI technology: Electron (current version) with Vue 3.
 
+## 2026-12-20: Run protocol
+- Tours are 0-based `int[]`.
+- The submission is started as `java -jar x.jar --instance <file> --time-limit-ms <n> --seed <n>` (no subcommand), `--describe` prints metadata.
+- Events are JSON lines on the real stdout; `System.out` is redirected to stderr by the framework. Unknown event types and fields are ignored (extension mechanism).
+- Results are verified by trusted code in the bench, never taken from the submission. Details in `discussions/interface-between-solver-framework-and-bench.md`.
+
 ## Open questions
-- None at the moment.
+- Solver API for students (part A of the discussion) is deferred.
+- Hard time limit handling and whether every improvement is verified: see the discussion.
