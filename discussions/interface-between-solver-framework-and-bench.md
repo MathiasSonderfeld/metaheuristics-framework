@@ -41,11 +41,11 @@ public record Evaluation(long cost, boolean valid, Violation violation) {}
 - Time is cooperative (`isTimeUp`), plus a watchdog in the framework (after the deadline plus a grace period it emits `finish` and halts the JVM) and a hard kill by the bench as last resort.
 
 ## Proposal B: protocol, JSON lines, version 1
-- Command line, no subcommand: `java -jar submission.jar --instance <file> --time-limit-ms 60000 --seed 7`, plus `--describe` (prints solver name and protocol version, then exits).
+- Command line, no subcommand: `java -jar submission.jar --instance <file> --time-limit-ms 60000 --seed 7 [--target-cost 7542]`, plus `--describe` (prints solver name and protocol version, then exits).
 - The framework keeps the real stdout for the protocol and redirects `System.out` to stderr at startup. Student `println`s therefore cannot corrupt the protocol, and the bench shows stderr as the console of the run. No sockets or files needed.
 - One JSON object per line, field `type`. Unknown types and unknown fields must be ignored: this is the extension mechanism.
 ```
-{"type":"hello","protocol":1,"frameworkVersion":"1.0","frameworkHash":"3f9a...","solver":"AntColony","instance":"a280","seed":7}
+{"type":"hello","protocol":1,"frameworkVersion":"1.0","solver":"AntColony","instance":"a280","seed":7}
 {"type":"improvement","timeMs":1520,"evaluations":3400,"cost":3120,"tour":[0,5,12,...]}
 {"type":"metric","timeMs":1600,"name":"temperature","value":0.83}
 {"type":"progress","timeMs":2000,"evaluations":9100}
@@ -55,7 +55,7 @@ public record Evaluation(long cost, boolean valid, Violation violation) {}
 - `improvement` is rate limited (for example at most 10 per second, the final best is always sent) to keep the volume small for large instances.
 
 ## Trust model (kept simple)
-Validation and cost calculation live in the framework, inside the student JVM, as in the legacy library. There is no second validator in the bench. The lecturer checks that the framework part of a submission is identical to the published version (diff or hash of the framework classes against the release); the framework reports its version and a hash of its own classes in the `hello` event so the bench can flag a mismatch.
+Validation and cost calculation live in the framework, inside the student JVM, as in the legacy library. There is no second validator in the bench. The lecturer checks that the framework part of a submission is identical to the published version (diff or hash of the framework classes against the release) as a plain diff. No hash or signature.
 - Not covered, by choice: hard-coded known solutions, reading other files, using more cores than agreed. Organisational measures (instances the students do not know, a look at the top submissions) are enough.
 - The bench needs a Java 25 runtime on the lecturer's machine for the submissions; it is not bundled.
 
@@ -69,4 +69,9 @@ Validation and cost calculation live in the framework, inside the student JVM, a
 - JSON lines over redirected stdout, command line parameters as above.
 
 ## Still open
-- Hard time limit: the framework stops the run itself at the limit; the bench kills the process after limit plus a grace period (proposal: 2 s) as a safety net.
+- Nothing at the moment.
+
+## Decided 2026-12-20 (later)
+- Time limit: the framework stops the run itself at the limit; the bench kills the process after limit plus 30 s grace as a safety net. A submission that overruns drastically and profits from it will be noticed by the lecturer; metaheuristics gain little at the end of a run.
+- The bench passes the known optimum as `--target-cost`. The framework ends the run when a valid tour reaches that cost. The framework itself never contains optimum values.
+- The framework integrity check is a plain diff by the lecturer, no hash.

@@ -23,8 +23,12 @@
 - Tours are 0-based `int[]`.
 - The submission is started as `java -jar x.jar --instance <file> --time-limit-ms <n> --seed <n>` (no subcommand), `--describe` prints metadata.
 - Events are JSON lines on the real stdout; `System.out` is redirected to stderr by the framework. Unknown event types and fields are ignored (extension mechanism).
-- Validation and cost calculation are done by the framework. The lecturer ensures the framework code in a submission equals the published release (the framework reports version and class hash in `hello`). No separate judge in the bench. Details in `discussions/interface-between-solver-framework-and-bench.md`.
+- Validation and cost calculation are done by the framework. The lecturer ensures the framework code in a submission equals the published release (plain diff, no hash). No separate judge in the bench. Details in `discussions/interface-between-solver-framework-and-bench.md`.
+
+## 2026-12-20: Time limit, target cost, branches
+- The framework ends the run at the time limit; the bench kills after limit plus 30 s grace.
+- The bench passes the known optimum as `--target-cost`; the framework stops when it is reached. The framework contains no optimum values.
+- Working directly on `main` in both repositories while the project is being set up. To be revisited once a running prototype exists.
 
 ## Open questions
 - Solver API for students (part A of the discussion) is deferred.
-- Hard time limit: see the discussion (proposal: kill after limit plus 2 s).

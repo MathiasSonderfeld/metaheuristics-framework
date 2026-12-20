@@ -23,7 +23,7 @@ Java 25 / Gradle framework for the master's project "metaheuristic for TSP and S
 - Use absolute dates (YYYY-MM-DD). No running numbers in file names.
 - Test-driven: failing test first, then the smallest implementation. Every bug fix starts with a test reproducing it.
 - Names are descriptive camelCase, no abbreviations, no single-letter names.
-- One branch per topic (`feature/<slug>`, `fix/<slug>`), merge into `main` only when the lecturer says so.
+- Work directly on `main` while the project is being set up (decided 2026-12-20). Switch to one branch per topic once a running prototype exists.
 - A commit contains code and its documentation.
 - New dependencies only after asking.
 
