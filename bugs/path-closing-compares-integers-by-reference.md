@@ -1,6 +1,7 @@
 # Closing tour detection compares Integer objects by reference
 
-Status: open
+Status: fixed in tsp-fitness-library (still to be pinned by a test once the code is imported)
+How: uses equals() now
 Date found: 2026-12-20
 
 `Fitness.evaluate` and `singleEvaluate` use `path.get(0) == path.get(path.size() - 1)` on `ArrayList<Integer>`.

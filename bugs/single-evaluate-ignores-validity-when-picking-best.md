@@ -1,6 +1,7 @@
 # singleEvaluate can replace a valid best with an invalid result
 
-Status: open
+Status: fixed in tsp-fitness-library (still to be pinned by a test once the code is imported)
+How: isBetter() ranks valid above invalid in all variants
 Date found: 2026-12-20
 
 `singleEvaluate` only compares fitness. A path with a missing node gets a lower fitness than a complete tour, so it replaces the best of the iteration.
