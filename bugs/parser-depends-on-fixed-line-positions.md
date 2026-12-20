@@ -1,0 +1,8 @@
+# Dataset parser relies on fixed line positions and string heuristics
+
+Status: open
+Date found: 2026-12-20
+
+`Parser.read` assumes name on line 1, type on line 2 or 3, dimension on the next line, and for SOP detects the start of the matrix by `row.contains(size + "")`.
+
+Reproduce: a TSPLIB file with a COMMENT line or different key order, or a SOP file where the dimension number appears in a header line. Expected: keyword based parsing (`KEY : value` until the data section) and clear errors for unsupported formats.

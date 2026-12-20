@@ -1,0 +1,23 @@
+# Decisions
+
+## 2026-12-20: Language and tooling
+- Java 25 (current LTS) and Gradle for everything on the Java side. Reason: lecturer's choice, matches the already modernised `tsp-fitness-library`.
+
+## 2026-12-20: Only Java submissions
+- No Python or other languages. The protocol does not need to be language independent.
+
+## 2026-12-20: Comparison rule
+- Every submission gets about the same run time. The best fitness at the end decides. Fitness over time is for display only.
+
+## 2026-12-20: Parallel runs
+- Parallel runs are allowed. Default parallelism: number of cores minus one, configurable.
+
+## 2026-12-20: New repositories
+- Two new public repositories `metaheuristics-framework` and `metaheuristics-bench`. The old folders `Fitness_library` and `Wettbewerbsumgebung` stay untouched as reference.
+- Code base for the framework: https://github.com/MathiasSonderfeld/tsp-fitness-library (Gradle, Java 25, already reorganised).
+
+## 2026-12-20: Distribution
+- The bench is shipped as a single executable per platform, no installer. UI technology: Electron (current version) with Vue 3.
+
+## Open questions
+- None at the moment.
