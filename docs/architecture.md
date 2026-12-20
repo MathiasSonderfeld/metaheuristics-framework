@@ -1,9 +1,16 @@
 # Architecture
 
-Nothing has been built in this repository yet. Planned: see `docs/roadmap.md`.
+Package `de.hsh.metaheuristics`. Status 2026-12-20: core model and parser exist; run protocol and solver API are not built yet (see `docs/roadmap.md` and `discussions/`).
 
-## Legacy structure (to be replaced)
-- `Fitness`: evaluates paths, validates them, keeps the best result per iteration, prints it to stdout.
-- `Evaluable` / `EvaluationResult`: a path with fitness, validity and error text.
-- `parser`: `Parser` reads TSPLIB-like files into a `Dataset` of `TSPNode` or `SOPNode`.
-- Communication with the competition environment: one text line per iteration on stdout.
+## Problem model
+- `Problem` (sealed): `name()`, `size()`, `cost(from, to)`, `evaluate(int[] tour)`. Nodes are 0-based, tours are `int[]`.
+- `TspProblem`: coordinates, rounded Euclidean cost `(int)(distance + 0.5)`, tour is a cycle (cost includes the way back).
+- `SopProblem`: full cost matrix; `-1` in row i column j means j before i. A tour is a path from node 0 to node size-1.
+- `Evaluation(cost, violation, node)`: invalid tours have cost `Long.MAX_VALUE` and a `ViolationType` code. The framework never produces texts; the UI renders the codes.
+- `TourValidation`: permutation check shared by both problems (length, unknown node, duplicate).
+
+## Instance files
+- `InstanceParser.read(Path)`: keyword based header (`KEY : value`), then `NODE_COORD_SECTION` (TSP, EUC_2D only) or `EDGE_WEIGHT_SECTION` (SOP, FULL_MATRIX only). Anything else throws `InvalidInstanceException` with file, line and reason. ISO-8859-1 so that special characters in comments cannot fail the read.
+
+## Legacy structure (replaced, kept only for reference in `Fitness_library`)
+- `Fitness`, `Evaluable`, `parser`: see `docs/findings.md`.
