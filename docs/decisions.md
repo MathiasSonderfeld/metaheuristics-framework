@@ -23,8 +23,8 @@
 - Tours are 0-based `int[]`.
 - The submission is started as `java -jar x.jar --instance <file> --time-limit-ms <n> --seed <n>` (no subcommand), `--describe` prints metadata.
 - Events are JSON lines on the real stdout; `System.out` is redirected to stderr by the framework. Unknown event types and fields are ignored (extension mechanism).
-- Results are verified by trusted code in the bench, never taken from the submission. Details in `discussions/interface-between-solver-framework-and-bench.md`.
+- Validation and cost calculation are done by the framework. The lecturer ensures the framework code in a submission equals the published release (the framework reports version and class hash in `hello`). No separate judge in the bench. Details in `discussions/interface-between-solver-framework-and-bench.md`.
 
 ## Open questions
 - Solver API for students (part A of the discussion) is deferred.
-- Hard time limit handling and whether every improvement is verified: see the discussion.
+- Hard time limit: see the discussion (proposal: kill after limit plus 2 s).

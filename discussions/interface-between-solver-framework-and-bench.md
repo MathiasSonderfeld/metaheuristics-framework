@@ -1,6 +1,6 @@
 # Interface design: solver API and run protocol
 
-Status: part B decided 2026-12-20 (see `docs/decisions.md`), part A deferred, trust model and hard time limit proposed below
+Status: part B decided 2026-12-20 (see `docs/decisions.md`), part A deferred
 Date: 2026-12-20
 
 ## Question
@@ -45,7 +45,7 @@ public record Evaluation(long cost, boolean valid, Violation violation) {}
 - The framework keeps the real stdout for the protocol and redirects `System.out` to stderr at startup. Student `println`s therefore cannot corrupt the protocol, and the bench shows stderr as the console of the run. No sockets or files needed.
 - One JSON object per line, field `type`. Unknown types and unknown fields must be ignored: this is the extension mechanism.
 ```
-{"type":"hello","protocol":1,"solver":"AntColony","instance":"a280","seed":7}
+{"type":"hello","protocol":1,"frameworkVersion":"1.0","frameworkHash":"3f9a...","solver":"AntColony","instance":"a280","seed":7}
 {"type":"improvement","timeMs":1520,"evaluations":3400,"cost":3120,"tour":[0,5,12,...]}
 {"type":"metric","timeMs":1600,"name":"temperature","value":0.83}
 {"type":"progress","timeMs":2000,"evaluations":9100}
@@ -53,16 +53,11 @@ public record Evaluation(long cost, boolean valid, Violation violation) {}
 {"type":"error","message":"..."}
 ```
 - `improvement` is rate limited (for example at most 10 per second, the final best is always sent) to keep the volume small for large instances.
-- Timestamps in the events are informational only (see trust model).
 
-## Trust model (the submission process is untrusted)
-A student JVM can forge anything it writes, including by bypassing the stdout redirect (`new FileOutputStream(FileDescriptor.out)`) or by patching framework classes. The design therefore does not try to protect the framework inside the student JVM. It makes forgery useless:
-- Only the tour counts. Reported `cost`, `evaluations` and `timeMs` are shown but never used for ranking.
-- The bench validates every `improvement` tour with a trusted judge: a long-lived Java process that ships with the bench, loads the instance once and answers `{valid, cost}` per tour (same validation and cost code as the framework, one implementation).
-- The bench stamps the arrival time of each tour with its own clock, starting when it sends the start of the run. Tours arriving after the time limit are ignored. Result of a run = last accepted improvement within the limit.
-- Dataset folders must not contain optimal tours (`*.opt.tour`), and ranking should use instances the students have not seen.
-- Not prevented: hard-coded known solutions for public instances, reading other files, using more cores than agreed. Mitigation is organisational (hidden instances, code review of the top submissions), not technical.
-- The bench needs a Java 25 runtime on the lecturer's machine (for submissions and the judge); it is not bundled.
+## Trust model (kept simple)
+Validation and cost calculation live in the framework, inside the student JVM, as in the legacy library. There is no second validator in the bench. The lecturer checks that the framework part of a submission is identical to the published version (diff or hash of the framework classes against the release); the framework reports its version and a hash of its own classes in the `hello` event so the bench can flag a mismatch.
+- Not covered, by choice: hard-coded known solutions, reading other files, using more cores than agreed. Organisational measures (instances the students do not know, a look at the top submissions) are enough.
+- The bench needs a Java 25 runtime on the lecturer's machine for the submissions; it is not bundled.
 
 ## Options considered for the event channel
 - stdout with the redirect trick (proposed): simplest, portable, nothing to configure.
@@ -74,8 +69,4 @@ A student JVM can forge anything it writes, including by bypassing the stdout re
 - JSON lines over redirected stdout, command line parameters as above.
 
 ## Still open
-- Hard rule on time. Because the bench ignores tours after the limit by its own clock, killing is only about freeing resources. Proposal: kill the process after limit plus 2 s grace.
-- Whether the judge validates every improvement (proposal, cheap: O(n) per tour) or only the final one.
-
-## Recommendation
-Adopt A and B as above. Implement as: protocol spec first, then `Problem`/parser with tests against known TSPLIB optima, then `Solver`/`SolverContext`/`Runner`.
+- Hard time limit: the framework stops the run itself at the limit; the bench kills the process after limit plus a grace period (proposal: 2 s) as a safety net.
